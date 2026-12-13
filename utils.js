@@ -1,6 +1,7 @@
 import 'dotenv/config';
 
 export async function DiscordRequest(endpoint, options) {
+
     const url = 'https://discord.com/api/v10/' + endpoint;
     if (options.body) {options.body = JSON.stringify(options.body);}
 
@@ -12,6 +13,7 @@ export async function DiscordRequest(endpoint, options) {
         },
         ...options
   });
+
 
   if (!res.ok) {
     const data = await res.json();

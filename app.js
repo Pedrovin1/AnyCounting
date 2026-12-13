@@ -10,11 +10,12 @@ import {
 } from 'discord-interactions';
 import { DiscordRequest } from './utils.js';
 
+import { StartGame } from './core/game.js';
+
 // Create an express app
 const app = express();
 const PORT = process.env.PORT || 3000;
-// To keep track of our active games
-const activeGames = {};
+
 
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
   // Interaction id, type and data
@@ -38,6 +39,39 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             {
               type: MessageComponentTypes.TEXT_DISPLAY,
               content: `hello world`
+            }
+          ]
+        },
+      });
+    }
+
+    if (name === 'start') {
+
+      try{
+          StartGame(req.body.guild_id)
+      }catch(error){
+          return res.send({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: {
+              flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+              components: [
+                {
+                  type: MessageComponentTypes.TEXT_DISPLAY,
+                  content: error.message
+                }
+              ]
+            },
+          });
+      }
+
+      return res.send({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+          flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+          components: [
+            {
+              type: MessageComponentTypes.TEXT_DISPLAY,
+              content: `Game started at server ${req.body.guild_id}`
             }
           ]
         },
