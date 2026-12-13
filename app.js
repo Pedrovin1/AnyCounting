@@ -11,6 +11,8 @@ import {
 import { DiscordRequest } from './utils.js';
 
 import { StartGame } from './core/game.js';
+import { GameAlreadyActiveError } from './core/errors.js'
+
 
 // Create an express app
 const app = express();
@@ -50,6 +52,9 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
       try{
           StartGame(req.body.guild_id)
       }catch(error){
+          //almost created a security breach :skull:
+          if (!(error instanceof GameAlreadyActiveError)) { console.log(error.message); return res.status(500) }
+
           return res.send({
             type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
             data: {
