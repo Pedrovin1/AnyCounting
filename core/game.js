@@ -10,9 +10,7 @@ export function StartGame(guild_id, number_base = 10)
         let base = counting_sessions[guild_id].number_base
         let current_number = counting_sessions[guild_id].current_as_base_value
         throw new GameAlreadyActiveError(
-            `There's already an active counting session in this server! \n
-            - Base [${base}] \n 
-            - Current Number [${current_number}]`);
+            `There's already an active counting session in this server!\n- Base [${base}]\n- Current Number [${current_number}]`);
     }
 
     counting_sessions[guild_id] = {
@@ -28,22 +26,19 @@ export function StartGame(guild_id, number_base = 10)
 
 export function NextCount(guild_id, member_id, member_message)
 {
-    succesful_count = false;
+    let succesful_count = false;
 
     if(counting_sessions[guild_id] == null || counting_sessions[guild_id].active == false)
     {
-        throw UnactiveSessionCountError(
-                `
-                    Currently there are no counting sessions happening!\n
-                    You can start the game by sending a /start command
-                `
+        throw new UnactiveSessionCountError(
+                `Currently there are no counting sessions happening!\nYou can start the game by sending a /start command`
         );
     }
 
-    parsed_to_decimal = ParseValue(member_message, counting_sessions[guild_id].number_base)
+    let parsed_to_decimal = ParseValue(member_message, counting_sessions[guild_id].number_base)
     if(!parsed_to_decimal)
     {
-        throw MessageNumberNotParseableError();
+        throw new MessageNumberNotParseableError();
     }
 
     counting_sessions[guild_id].last_counting_player_id = member_id;
@@ -65,7 +60,7 @@ export function NextCount(guild_id, member_id, member_message)
 function ParseValue(number_message, number_base)
 {
     number_message = number_message.trim();
-    parsed_decimal_number = parseInt(number_message, number_base);
+    let parsed_decimal_number = parseInt(number_message, number_base);
 
     return parsed_decimal_number;
 }

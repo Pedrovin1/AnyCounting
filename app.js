@@ -18,7 +18,6 @@ import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotPars
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
     // Interaction id, type and data
     const { id, type, data } = req.body;
@@ -31,24 +30,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
     if (type === InteractionType.APPLICATION_COMMAND) {
         const { name } = data;
 
-        if (name === 'test') {
-          // Send a message into the channel where command was triggered from
-          return res.send({
-            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-            data: {
-              flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-              components: [
-                {
-                  type: MessageComponentTypes.TEXT_DISPLAY,
-                  content: `hello world`
-                }
-              ]
-            },
-          });
-        }
-
         if (name === 'start') {
-
             try{
               //Currently only base 10
                 StartGame(req.body.guild_id)
@@ -70,24 +52,27 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
                 });
             }
 
-        return res.send({
-          type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-          data: {
-            flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-            components: [
-              {
-                type: MessageComponentTypes.TEXT_DISPLAY,
-                content: `- - - Game Started - - -`
-                // content: `Game started at server ${req.body.guild_id}`
-              }
-            ]
-          },
-        });
+            return res.send({
+            type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+            data: {
+                flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+                components: [
+                {
+                    type: MessageComponentTypes.TEXT_DISPLAY,
+                    content: `**\\- \\- \\- \\- \\- \\- \\- \\- Game Started - - - - - - - -**`
+                    // content: `Game started at server ${req.body.guild_id}`
+                }
+                ]
+            },
+            });
       }
 
     if(name === 'n'){
+        let succesful_count = false;
+        let user_message = data.options[0].value;
+
         try{
-            NextCount(req.body.guild_id, req.body.member.user.id, #)
+            succesful_count = NextCount(req.body.guild_id, req.body.member.user.id, user_message)
         }catch(error){
             if (!(
               (error instanceof UnactiveSessionCountError)
@@ -105,6 +90,35 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
                       {
                         type: MessageComponentTypes.TEXT_DISPLAY,
                         content: error.message
+                      }
+                    ]
+                  },
+                });
+        }
+
+        if(succesful_count){
+                return res.send({
+                  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+                  data: {
+                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+                    components: [
+                      {
+                        type: MessageComponentTypes.TEXT_DISPLAY,
+                        content: user_message.trim() + ' :white_check_mark:'
+                      }
+                    ]
+                  },
+                });
+        }else{
+            //Temp message
+            return res.send({
+                  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+                  data: {
+                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+                    components: [
+                      {
+                        type: MessageComponentTypes.TEXT_DISPLAY,
+                        content: "Game Finished"
                       }
                     ]
                   },

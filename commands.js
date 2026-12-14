@@ -1,15 +1,6 @@
 import 'dotenv/config';
 import { InstallGlobalCommands } from './utils.js';
 
-// Simple test command
-const TEST_COMMAND = {
-  name: 'test',
-  description: 'Basic command',
-  type: 1,
-  integration_types: [0, 1],
-  contexts: [0, 1, 2],
-};
-
 const START_GAME_COMMAND = {
   name: 'start',
   description: 'Start a Counting game session',
@@ -18,6 +9,22 @@ const START_GAME_COMMAND = {
   contexts: [0],
 };
 
-const ALL_COMMANDS = [TEST_COMMAND, START_GAME_COMMAND];
+const COUNT_NEXT_COMMAND = {
+  name: 'n',
+  description: 'Say the next number',
+//   type: 1,
+  options: [
+    {
+        name: "number",
+        description: "next number of the current sequence",
+        type: 3,
+        required:true
+    }
+  ],
+//   integration_types: [0],
+//   contexts: [0],
+};
+
+const ALL_COMMANDS = [TEST_COMMAND, START_GAME_COMMAND, COUNT_NEXT_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);
