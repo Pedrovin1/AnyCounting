@@ -4,7 +4,15 @@ import { InstallGlobalCommands } from './utils.js';
 const START_GAME_COMMAND = {
   name: 'start',
   description: 'Start a Counting game session',
-  type: 1,
+//   type: 1,
+  options: [
+    {
+        name: "base",
+        description: "(defaults to base 10) - decimal value of the number base being used",
+        type: 3,
+        required:false
+    }
+  ],
   integration_types: [0],
   contexts: [0],
 };
@@ -25,6 +33,6 @@ const COUNT_NEXT_COMMAND = {
 //   contexts: [0],
 };
 
-const ALL_COMMANDS = [TEST_COMMAND, START_GAME_COMMAND, COUNT_NEXT_COMMAND];
+const ALL_COMMANDS = [START_GAME_COMMAND, COUNT_NEXT_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);

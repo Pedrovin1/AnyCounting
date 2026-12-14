@@ -31,9 +31,27 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         const { name } = data;
 
         if (name === 'start') {
+            const DEFAULT_NUMBER_BASE = 10
+            let number_base = data.options ? parseInt(data.options[0].value) : DEFAULT_NUMBER_BASE
+
+            if (!number_base || number_base < 2 || number_base > 36)
+            {
+                return res.send({
+                  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+                  data: {
+                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+                    components: [
+                      {
+                        type: MessageComponentTypes.TEXT_DISPLAY,
+                        content: "Choose a valid number base [2-36] "
+                      }
+                    ]
+                  },
+                });
+            }
+
             try{
-              //Currently only base 10
-                StartGame(req.body.guild_id)
+                StartGame(req.body.guild_id, number_base)
             }catch(error){
                 //almost created a security breach :skull:
                 if (!(error instanceof GameAlreadyActiveError)) { console.log(error.message); return res.status(500) }
@@ -104,7 +122,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
                     components: [
                       {
                         type: MessageComponentTypes.TEXT_DISPLAY,
-                        content: user_message.trim() + ' :white_check_mark:'
+                        content: '**'+user_message.trim()+'**' + '  :white_check_mark:'
                       }
                     ]
                   },
@@ -118,7 +136,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
                     components: [
                       {
                         type: MessageComponentTypes.TEXT_DISPLAY,
-                        content: "Game Finished"
+                        content: ":x: Game Finished :x:"
                       }
                     ]
                   },

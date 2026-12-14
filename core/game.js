@@ -31,7 +31,7 @@ export function NextCount(guild_id, member_id, member_message)
     if(counting_sessions[guild_id] == null || counting_sessions[guild_id].active == false)
     {
         throw new UnactiveSessionCountError(
-                `Currently there are no counting sessions happening!\nYou can start the game by sending a /start command`
+                `Currently there are no counting sessions happening!\nYou can start one by sending a **/start** command`
         );
     }
 
