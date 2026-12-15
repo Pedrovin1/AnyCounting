@@ -13,6 +13,7 @@ import { DiscordRequest } from './utils.js';
 import { StartGame, NextCount } from './core/game.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
 
+const BASE_DISCORD_URL = "https://discord.com/api/v10";
 
 // Create an express app
 const app = express();
@@ -20,7 +21,7 @@ const PORT = process.env.PORT || 3000;
 
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
     // Interaction id, type and data
-    const { id, type, data } = req.body;
+    const { type, data } = req.body;
 
     if (type === InteractionType.PING) {
         return res.send({ type: InteractionResponseType.PONG });
@@ -51,7 +52,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             }
 
             try{
-                StartGame(req.body.guild_id, number_base)
+                StartGame(req.body.guild_id, req.body.channel_id, req.body.id, number_base)
             }catch(error){
                 //almost created a security breach :skull:
                 if (!(error instanceof GameAlreadyActiveError)) { console.log(error.message); return res.status(500) }
@@ -75,20 +76,18 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             data: {
                 flags: InteractionResponseFlags.IS_COMPONENTS_V2,
                 components: [
-                {
-                    type: MessageComponentTypes.TEXT_DISPLAY,
-                    content: `**\\- \\- \\- \\- \\- \\- \\- \\- Game Started - - - - - - - -**`
-                    // content: `Game started at server ${req.body.guild_id}`
-                }
+                    {
+                        type: MessageComponentTypes.TEXT_DISPLAY,
+                        content: `**\\- \\- \\- \\- \\- \\- \\- \\- Game Started - - - - - - - -**`
+                    },
                 ]
             },
             });
-      }
+        }
 
     if(name === 'n'){
         let succesful_count = false;
         let user_message = data.options[0].value;
-
         try{
             succesful_count = NextCount(req.body.guild_id, req.body.member.user.id, user_message)
         }catch(error){
@@ -115,6 +114,16 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         }
 
         if(succesful_count){
+            const verify_emoji = encodeURIComponent("✅");
+            await fetch(`${BASE_DISCORD_URL}/channels/${req.body.channel_id}/messages/1582157913773056161/reactions/${verify_emoji}/@me`, {
+                method:'PUT',
+                headers: {
+                    Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
+                    'Content-Length': '0',
+                    'User-Agent': 'DiscordBot (https://github.com/Pedrovin1/AnyCounting, 1.0.0)',
+                },
+            });
+
                 return res.send({
                   type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                   data: {
