@@ -91,40 +91,6 @@ function NextCountCheck(counting_session, member_message)
     return succesful_count;
 }
 
-
-export function NextCount(guild_id, member_id, member_message)
-{
-    let succesful_count;
-
-    if(counting_sessions[guild_id] == null || counting_sessions[guild_id].active == false)
-    {
-        throw new UnactiveSessionCountError(
-            `Currently there are no counting sessions happening!\nYou can start one by sending a **/start** command`
-        );
-    }
-
-    let parsed_to_decimal = ParseValue(member_message, counting_sessions[guild_id].number_base)
-    if(!parsed_to_decimal)
-    {
-        throw new MessageNumberNotParseableError();
-    }
-
-    counting_sessions[guild_id].last_counting_player_id = member_id;
-    if(parsed_to_decimal === counting_sessions[guild_id].current_as_decimal_value + 1)
-    {
-        counting_sessions[guild_id].current_as_decimal_value = parsed_to_decimal;
-        counting_sessions[guild_id].current_as_base_value = member_message.trim();
-
-        succesful_count = true;
-    }else{
-        counting_sessions[guild_id].active = false;
-
-        succesful_count = false;
-    }
-
-    return succesful_count;
-}
-
 function ParseValue(number_message, number_base)
 {
     number_message = number_message.trim();

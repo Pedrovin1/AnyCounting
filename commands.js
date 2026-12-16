@@ -17,22 +17,6 @@ const START_GAME_COMMAND = {
   contexts: [0],
 };
 
-const COUNT_NEXT_COMMAND = {
-  name: 'n',
-  description: 'Say the next number',
-//   type: 1,
-  options: [
-    {
-        name: "number",
-        description: "next number of the current sequence",
-        type: 3,
-        required:true
-    }
-  ],
-//   integration_types: [0],
-//   contexts: [0],
-};
-
-const ALL_COMMANDS = [START_GAME_COMMAND, COUNT_NEXT_COMMAND];
+const ALL_COMMANDS = [START_GAME_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);

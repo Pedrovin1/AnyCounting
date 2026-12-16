@@ -12,10 +12,11 @@ import {
 } from 'discord-interactions';
 import { DiscordRequest } from './utils.js';
 
-import { StartGame, VerifyNumberCount, NextCount } from './core/game.js';
+import { StartGame, VerifyNumberCount } from './core/game.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
 
 const BASE_DISCORD_URL = "https://discord.com/api/v10";
+const CREATE_MESSAGE_ENDPOINT_TEMPLATE = BASE_DISCORD_URL + '/channels/#/messages'
 
 // Create an express app
 const app = express();
@@ -88,77 +89,6 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             });
         }
 
-    if(name === 'n'){
-        let succesful_count = false;
-        let user_message = data.options[0].value;
-        try{
-            succesful_count = NextCount(req.body.guild_id, req.body.member.user.id, user_message)
-        }catch(error){
-            if (!(
-              (error instanceof UnactiveSessionCountError)
-              || (error instanceof MessageNumberNotParseableError)
-            )) { console.log(error.message); return res.status(500) }
-
-            // If not parseable, Ignore the message basically
-            if (error instanceof MessageNumberNotParseableError) { return; }
-
-                return res.send({
-                  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-                  data: {
-                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-                    components: [
-                      {
-                        type: MessageComponentTypes.TEXT_DISPLAY,
-                        content: error.message
-                      }
-                    ]
-                  },
-                });
-        }
-
-        if(succesful_count){
-            // const verify_emoji = encodeURIComponent("✅");
-            // await fetch(`${BASE_DISCORD_URL}/channels/${req.body.channel_id}/messages/1582157913773056161/reactions/${verify_emoji}/@me`, {
-            //     method:'PUT',
-            //     headers: {
-            //         Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
-            //         'Content-Length': '0',
-            //         'User-Agent': 'DiscordBot (https://github.com/Pedrovin1/AnyCounting, 1.0.0)',
-            //     },
-            // });
-
-                return res.send({
-                  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-                  data: {
-                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-                    components: [
-                      {
-                        type: MessageComponentTypes.TEXT_DISPLAY,
-                        content: '**'+user_message.trim()+'**' + '  :white_check_mark:'
-                      }
-                    ]
-                  },
-                });
-        }else{
-            //Temp message
-            return res.send({
-                  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-                  data: {
-                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-                    components: [
-                      {
-                        type: MessageComponentTypes.TEXT_DISPLAY,
-                        content: ":x: Game Finished :x:"
-                      }
-                    ]
-                  },
-                });
-        }
-
-        
-
-    }
-
       console.error(`unknown command: ${name}`);
       return res.status(400).json({ error: 'unknown command' });
     }
@@ -168,6 +98,12 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 app.listen(PORT, () => {
   console.log('Listening on port', PORT);
 });
+
+// ==========================================================================================
+// WebSocket to listen to Number Messages ===================================================
+// ==========================================================================================
+
+
 
 const websocket = new Client({
   intents: [
@@ -185,24 +121,32 @@ websocket.on(Events.MessageCreate, async (msg) => {
     try{
         success = await VerifyNumberCount(msg);  
     }catch(error){
-        // if(error instanceof UnactiveSessionCountError || error instanceof MessageNumberNotParseableError){
         console.log(error)
-        return; //ignore message for now
-        // }
+
+        if(error instanceof UnactiveSessionCountError){
+            await fetch(CREATE_MESSAGE_ENDPOINT_TEMPLATE.replace('#', msg.channelId), {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
+                    'Content-Type': 'application/json',
+                    'User-Agent': 'DiscordBot (https://github.com/Pedrovin1/AnyCounting, 1.0.0)',
+                },
+                body: JSON.stringify({content: error.message})
+            })
+        }
+        
+        return;
     }
-    
-    console.log(success);
-    
+        
     if(success){
         await msg.react('✅');
     }else{
         await msg.react('❌');
     }
-
 });
 
 websocket.on(Events.ClientReady, () => {
-  console.log(`WebSocket Initilized;`);
+  console.log(`WebSocket Initialized!`);
 });
 
 websocket.login(process.env.DISCORD_TOKEN);
