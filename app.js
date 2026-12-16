@@ -1,3 +1,5 @@
+import { Client, GatewayIntentBits, Events } from 'discord.js';
+
 import 'dotenv/config';
 import express from 'express';
 import {
@@ -10,7 +12,7 @@ import {
 } from 'discord-interactions';
 import { DiscordRequest } from './utils.js';
 
-import { StartGame, NextCount } from './core/game.js';
+import { StartGame, VerifyNumberCount, NextCount } from './core/game.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
 
 const BASE_DISCORD_URL = "https://discord.com/api/v10";
@@ -18,6 +20,7 @@ const BASE_DISCORD_URL = "https://discord.com/api/v10";
 // Create an express app
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
     // Interaction id, type and data
@@ -114,15 +117,15 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         }
 
         if(succesful_count){
-            const verify_emoji = encodeURIComponent("✅");
-            await fetch(`${BASE_DISCORD_URL}/channels/${req.body.channel_id}/messages/1582157913773056161/reactions/${verify_emoji}/@me`, {
-                method:'PUT',
-                headers: {
-                    Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
-                    'Content-Length': '0',
-                    'User-Agent': 'DiscordBot (https://github.com/Pedrovin1/AnyCounting, 1.0.0)',
-                },
-            });
+            // const verify_emoji = encodeURIComponent("✅");
+            // await fetch(`${BASE_DISCORD_URL}/channels/${req.body.channel_id}/messages/1582157913773056161/reactions/${verify_emoji}/@me`, {
+            //     method:'PUT',
+            //     headers: {
+            //         Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
+            //         'Content-Length': '0',
+            //         'User-Agent': 'DiscordBot (https://github.com/Pedrovin1/AnyCounting, 1.0.0)',
+            //     },
+            // });
 
                 return res.send({
                   type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
@@ -161,8 +164,45 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
     }
 
     });
-
    
 app.listen(PORT, () => {
   console.log('Listening on port', PORT);
 });
+
+const websocket = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessageReactions,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+  ],
+});
+
+websocket.on(Events.MessageCreate, async (msg) => {
+    if (msg.author.bot) return;
+
+    let success;
+    try{
+        success = await VerifyNumberCount(msg);  
+    }catch(error){
+        // if(error instanceof UnactiveSessionCountError || error instanceof MessageNumberNotParseableError){
+        console.log(error)
+        return; //ignore message for now
+        // }
+    }
+    
+    console.log(success);
+    
+    if(success){
+        await msg.react('✅');
+    }else{
+        await msg.react('❌');
+    }
+
+});
+
+websocket.on(Events.ClientReady, () => {
+  console.log(`WebSocket Initilized;`);
+});
+
+websocket.login(process.env.DISCORD_TOKEN);

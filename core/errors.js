@@ -5,7 +5,7 @@ export class GameAlreadyActiveError extends Error{
 }
 
 export class UnactiveSessionCountError extends Error{
-    constructor(message){
+    constructor(message = `Currently there are no counting sessions happening!\nYou can start one by sending a **/start** command`){
         super(message);
     }
 }
