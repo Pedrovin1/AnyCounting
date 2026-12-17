@@ -12,7 +12,7 @@ import {
 } from 'discord-interactions';
 import { DiscordRequest } from './utils.js';
 
-import { StartGame, VerifyNumberCount } from './core/game.js';
+import { StartGame, VerifyNumberCount } from './core/game_logic.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
 
 const BASE_DISCORD_URL = "https://discord.com/api/v10";
@@ -35,6 +35,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
     if (type === InteractionType.APPLICATION_COMMAND) {
         const { name } = data;
 
+        // /START
         if (name === 'start') {
             const DEFAULT_NUMBER_BASE = 10
             let number_base = data.options ? parseInt(data.options[0].value) : DEFAULT_NUMBER_BASE
@@ -99,10 +100,10 @@ app.listen(PORT, () => {
   console.log('Listening on port', PORT);
 });
 
+
 // ==========================================================================================
 // WebSocket to listen to Number Messages ===================================================
 // ==========================================================================================
-
 
 
 const websocket = new Client({
@@ -117,13 +118,12 @@ const websocket = new Client({
 websocket.on(Events.MessageCreate, async (msg) => {
     if (msg.author.bot) return;
 
-    let success;
+    let correct_count;
     try{
-        success = await VerifyNumberCount(msg);  
+        correct_count = await VerifyNumberCount(msg);  
     }catch(error){
-        console.log(error)
-
         if(error instanceof UnactiveSessionCountError){
+            //TODO: Generous Cooldown of message sending, and create a "Status" Slash Command for that;
             await fetch(CREATE_MESSAGE_ENDPOINT_TEMPLATE.replace('#', msg.channelId), {
                 method: 'POST',
                 headers: {
@@ -133,12 +133,17 @@ websocket.on(Events.MessageCreate, async (msg) => {
                 },
                 body: JSON.stringify({content: error.message})
             })
+            return;
+        }
+        if(error instanceof MessageNumberNotParseableError){
+            return; //Ignore Message
         }
         
+        console.log(error)
         return;
     }
         
-    if(success){
+    if(correct_count){
         await msg.react('✅');
     }else{
         await msg.react('❌');

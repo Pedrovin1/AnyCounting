@@ -1,6 +1,6 @@
 export class GameAlreadyActiveError extends Error{
-    constructor(message){
-        super(message);
+    constructor(base, current_number){
+        super(`There's already an active counting session in this server!\n- Base [${base}]\n- Current Number [${current_number}]`);
     }
 }
 
