@@ -1,12 +1,12 @@
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './errors.js'
-import { CreateCountingSession, GetSession } from './sessions_manager.js'
+import { CreateCountingSession, GetSession, CloseAndArchiveSession } from './sessions_manager.js'
 
 // TODO: to use a Database
 // SQL DB
 // Redis DB
 // let running_counting_sessions = []
 
-export async function VerifyNumberCount(member_message)
+export async function VerifyNumberCount_Work(member_message)
 {
     const session = GetSession(member_message.guildId, member_message.channelId);
     if(!session || session.active == false)
@@ -14,9 +14,7 @@ export async function VerifyNumberCount(member_message)
         throw new UnactiveSessionCountError();
     }
 
-    const success = NextCountCheck(session, member_message)
-    session.active = success
-    return success
+    return NextCountCheck(session, member_message)
 }
 
 export function StartGame(guild_id, channel_id, message_id, number_base = 10)
@@ -46,7 +44,7 @@ function NextCountCheck(counting_session, member_message)
 
         succesful_count = true;
     }else{
-        counting_session.active = false;
+        CloseAndArchiveSession(counting_session.guild_id, counting_session.channel_id)
         succesful_count = false;
     }
 

@@ -12,7 +12,7 @@ import {
 } from 'discord-interactions';
 import { DiscordRequest } from './utils.js';
 
-import { StartGame, VerifyNumberCount } from './core/game_logic.js';
+import { StartGame, VerifyNumberCount_Work } from './core/game_logic.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
 import { GetServerStatus, GetSessionStatus } from './core/sessions_manager.js'
 
@@ -134,53 +134,56 @@ app.listen(PORT, () => {
 // WebSocket to listen to Number Messages ===================================================
 // ==========================================================================================
 
+if(process.env.RUN_WEBSOCKET === 'true')
+{
+    const websocket = new Client({
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessageReactions,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent,
+    ],
+    });
 
-// const websocket = new Client({
-//   intents: [
-//     GatewayIntentBits.Guilds,
-//     GatewayIntentBits.GuildMessageReactions,
-//     GatewayIntentBits.GuildMessages,
-//     GatewayIntentBits.MessageContent,
-//   ],
-// });
+    websocket.on(Events.MessageCreate, async (msg) => {
+        if (msg.author.bot) return;
 
-// websocket.on(Events.MessageCreate, async (msg) => {
-//     if (msg.author.bot) return;
+        let correct_count;
+        try{
+            correct_count = await VerifyNumberCount_Work(msg);  
+        }catch(error){
+            if(error instanceof UnactiveSessionCountError){
+                //TODO: Generous Cooldown of message sending, and create a "Status" Slash Command for that;
+                await fetch(CREATE_MESSAGE_ENDPOINT_TEMPLATE.replace('#', msg.channelId), {
+                    method: 'POST',
+                    headers: {
+                        Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
+                        'Content-Type': 'application/json',
+                        'User-Agent': 'DiscordBot (https://github.com/Pedrovin1/AnyCounting, 1.0.0)',
+                    },
+                    body: JSON.stringify({content: error.message})
+                })
+                return;
+            }
+            if(error instanceof MessageNumberNotParseableError){
+                return; //Ignore Message
+            }
+            
+            console.log(error)
+            return;
+        }
+            
+        if(correct_count){
+            await msg.react('✅');
+        }else{
+            await msg.react('❌');
+        }
+    });
 
-//     let correct_count;
-//     try{
-//         correct_count = await VerifyNumberCount(msg);  
-//     }catch(error){
-//         if(error instanceof UnactiveSessionCountError){
-//             //TODO: Generous Cooldown of message sending, and create a "Status" Slash Command for that;
-//             await fetch(CREATE_MESSAGE_ENDPOINT_TEMPLATE.replace('#', msg.channelId), {
-//                 method: 'POST',
-//                 headers: {
-//                     Authorization: `Bot ${process.env.DISCORD_TOKEN}`,
-//                     'Content-Type': 'application/json',
-//                     'User-Agent': 'DiscordBot (https://github.com/Pedrovin1/AnyCounting, 1.0.0)',
-//                 },
-//                 body: JSON.stringify({content: error.message})
-//             })
-//             return;
-//         }
-//         if(error instanceof MessageNumberNotParseableError){
-//             return; //Ignore Message
-//         }
-        
-//         console.log(error)
-//         return;
-//     }
-        
-//     if(correct_count){
-//         await msg.react('✅');
-//     }else{
-//         await msg.react('❌');
-//     }
-// });
+    websocket.on(Events.ClientReady, () => {
+    console.log(`WebSocket Initialized!`);
+    });
 
-// websocket.on(Events.ClientReady, () => {
-//   console.log(`WebSocket Initialized!`);
-// });
+    websocket.login(process.env.DISCORD_TOKEN);
 
-// websocket.login(process.env.DISCORD_TOKEN);
+}
