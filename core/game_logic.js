@@ -27,7 +27,7 @@ export function StartGame(guild_id, channel_id, message_id, number_base = 10)
 
 function NextCountCheck(counting_session, member_message)
 {
-    //Maybe add more string sanitizing that tried more inteligently to extract a number from the message
+    //Maybe add more string sanitizing that tries more inteligently to extract a number from the message
     //Like everything before first white_space
     let parsed_to_decimal = ParseValue(member_message.content, counting_session.number_base)
     if(!parsed_to_decimal)
@@ -36,6 +36,7 @@ function NextCountCheck(counting_session, member_message)
     }
 
     counting_session.last_counting_player_id = member_message.author.id;
+    counting_session.last_counting_player_name = member_message.member.displayName;
 
     let succesful_count;
     if(parsed_to_decimal === counting_session.current_as_decimal_value + 1)

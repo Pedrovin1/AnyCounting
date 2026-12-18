@@ -10,13 +10,13 @@ class CountingSession {
         this.active                   = true;
         this.sleeping                 = false;
         this.last_counting_player_id  = null;
+        this.last_counting_player_name= null;
         this.last_processed_message_id= message_id;
     }
-        
 }
 
 let counting_sessions = {}
-let guild_counting_sessions_data = {}
+let counting_sessions_data = {}
 
 export function CreateCountingSession(guild_id, channel_id, number_base, trigger_message_id)
 {
@@ -42,8 +42,25 @@ export function GetSession(guild_id, channel_id){
     return null;
 }
 
-
-function SessionExistsAndIsActive(guild_id, channel_id)
+export function GetServerStatus(slash_message)
 {
+    throw Error('Not Implemented yet GetServerStatus');
+}
+
+export function GetSessionStatus(guild_id, channel_id)
+{
+    if(!(counting_sessions[guild_id] && SessionExistsAndIsActive(guild_id, channel_id))){
+        return (new UnactiveSessionCountError()).message;
+    }
+
+    const base = counting_sessions[guild_id][channel_id].number_base;
+    const current_number = counting_sessions[guild_id][channel_id].current_as_base_value
+    const last_user = counting_sessions[guild_id][channel_id].last_counting_player_name;
+
+    return `**\\- \\- \\- \\- \\- Session Summary - - - - -**\n- Number Base [${base}]\n- Current Number [${current_number}]\n- Last Counting User [${last_user}]`
+}
+
+
+function SessionExistsAndIsActive(guild_id, channel_id){
     return (counting_sessions[guild_id][channel_id] && counting_sessions[guild_id][channel_id].active == true)
 }

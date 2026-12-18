@@ -17,6 +17,17 @@ const START_GAME_COMMAND = {
   contexts: [0],
 };
 
-const ALL_COMMANDS = [START_GAME_COMMAND];
+const STATUS_COMMAND = {
+    name: "status",
+    description: "Get an Overview about the server or current session",
+    options: [
+        {name: 'server', description: "all sessions played in the server", type: 1},
+        {name: 'session', description: "current session", type: 1},
+    ],
+    integration_types: [0],
+    contexts: [0],
+}
+
+const ALL_COMMANDS = [START_GAME_COMMAND, STATUS_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);
