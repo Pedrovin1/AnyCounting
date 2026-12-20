@@ -1,0 +1,85 @@
+const { Sequelize, DataTypes, Model } = require('sequelize');
+
+const sequelize = new Sequelize('sqlite::memory:');
+
+// const sequelize = new Sequelize({
+//   dialect: 'sqlite',
+//   storage: './database.db'
+// });
+
+class CountingSession extends Model{}
+
+CountingSession.init(
+    {
+          id: {
+            type: DataTypes.INTEGER,
+            autoIncrement: true,
+            primaryKey: true,
+        },
+        //--------------------------------
+        guild_id:{
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        channel_id:{
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        number_base:{
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 10
+        },
+        current_as_decimal_value:{
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0
+        },
+        current_as_base_value:{
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        active:{
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: true
+        },
+        sleeping:{
+            type: DataTypes.BOOLEAN,
+            allowNull: false,
+            defaultValue: false
+        },
+        last_counting_player_id:{
+            type: DataTypes.STRING,
+            allowNull: true,
+            defaultValue: null
+        },
+        last_counting_player_name:{
+            type: DataTypes.STRING,
+            allowNull: true,
+            defaultValue: null
+        },
+        last_processed_message_id:{
+            type: DataTypes.STRING,
+            allowNull: false,
+        },
+        started_at:{
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW
+        },
+        finihed_at:{
+            type: DataTypes.DATE,
+            allowNull: true,
+        },
+
+    },
+
+    {
+        sequelize,
+        modelName: 'CountingSession',
+        freezeTableName: true,
+    }
+);
+
+CountingSession.sync()
