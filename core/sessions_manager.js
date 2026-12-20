@@ -1,73 +1,48 @@
-import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './errors.js'
+import { GameAlreadyActiveError, UnactiveSessionCountError } from './errors.js'
+import { DB_GetCountingSession, DB_CreateCountingSession, db_access } from './database/db_manager.js';
 
-class CountingSession {
-    constructor(guild_id, channel_id, number_base, message_id){
-        this.guild_id                 = guild_id;
-        this.channel_id               = channel_id;
-        this.number_base              = number_base;
-        this.current_as_decimal_value = 0;
-        this.current_as_base_value    = "0";
-        this.active                   = true;
-        this.sleeping                 = false;
-        this.last_counting_player_id  = null;
-        this.last_counting_player_name= null;
-        this.last_processed_message_id= message_id;
-        this.started_at               = Date.now();
-        this.finished_at              = null;
-    }
-}
-
-let counting_sessions = {} //guildId: channelId: Current session of that channel
-let counting_sessions_history = {} //guildId: ArrayOfSessions of that channel
-
-export function CreateCountingSession(guild_id, channel_id, number_base, trigger_message_id)
+export async function CreateCountingSession(guild_id, channel_id, number_base, trigger_message_id)
 {
     //Maybe add a configurable limit of Sessions per server
-    if(!counting_sessions[guild_id]){ counting_sessions[guild_id] = {}; counting_sessions_history[guild_id] = []}
-
-    if(SessionExistsAndIsActive(guild_id, channel_id))
+    const session = await DB_GetCountingSession(guild_id, channel_id)
+    
+    if(await SessionExistsAndIsActive(session))
     {
-        const session_base = counting_sessions[guild_id][channel_id].number_base;
-        const session_current_count = counting_sessions[guild_id][channel_id].current_as_base_value;
+        const session_base = session.number_base;
+        const session_current_count = session.current_as_base_value;
         throw GameAlreadyActiveError(session_base, session_current_count);
     }
     
-    let session = new CountingSession(guild_id, channel_id, number_base, trigger_message_id);
-    counting_sessions[guild_id][channel_id] = session
-    return session;
+    let session_to_create = DB_CreateCountingSession(guild_id, channel_id, number_base, trigger_message_id);
+    return session_to_create;
 }
 
-export function GetSession(guild_id, channel_id){
-    if(counting_sessions[guild_id]){
-        return counting_sessions[guild_id][channel_id];
-    }
-    return null;
-}
-
-export function CloseAndArchiveSession(guild_id, channel_id)
+export async function CloseAndArchiveSession(guild_id, channel_id)
 {
-    const session = GetSession(guild_id, channel_id);
+    const session = await DB_GetCountingSession(guild_id, channel_id);
     if(!session){ return; }
 
-    session.active = false;
-    session.finished_at = Date.now();
-
-    counting_sessions_history[guild_id].push(session);
-    delete counting_sessions[guild_id][channel_id];
+    session.set({
+            active: false,
+            finished_at: db_access.fn('NOW') //might not work!
+        });
+    
+    await session.save();
 }
 
-export function GetServerStatus(slash_message)
-{
-    throw Error('Not Implemented yet GetServerStatus');
-}
+// export function GetServerStatus(slash_message)
+// {
+//     throw Error('Not Implemented yet GetServerStatus');
+// }
 
-export function GetSessionStatus(guild_id, channel_id)
+export async function GetSessionStatus(guild_id, channel_id)
 {
-    if(!(counting_sessions[guild_id] && SessionExistsAndIsActive(guild_id, channel_id))){
+    const session = await DB_GetCountingSession(guild_id, channel_id)
+ 
+    if(!(session && SessionExistsAndIsActive(session))){
         return (new UnactiveSessionCountError()).message;
     }
 
-    const session = GetSession(guild_id, channel_id)
     const base           = session.number_base;
     const current_number = session.current_as_base_value
     const last_user      = session.last_counting_player_name;
@@ -76,6 +51,6 @@ export function GetSessionStatus(guild_id, channel_id)
 }
 
 
-function SessionExistsAndIsActive(guild_id, channel_id){
-    return (counting_sessions[guild_id][channel_id] && counting_sessions[guild_id][channel_id].active == true)
+async function SessionExistsAndIsActive(session){
+    return (session && session.active === true)
 }

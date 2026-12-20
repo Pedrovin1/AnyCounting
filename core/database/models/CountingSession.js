@@ -1,13 +1,8 @@
-const { Sequelize, DataTypes, Model } = require('sequelize');
+const { DataTypes, Model } = require('sequelize');
+import db_access from './../db_manager';
 
-const sequelize = new Sequelize('sqlite::memory:');
 
-// const sequelize = new Sequelize({
-//   dialect: 'sqlite',
-//   storage: './database.db'
-// });
-
-class CountingSession extends Model{}
+export class CountingSession extends Model{}
 
 CountingSession.init(
     {
@@ -25,6 +20,7 @@ CountingSession.init(
             type: DataTypes.STRING,
             allowNull: false
         },
+
         number_base:{
             type: DataTypes.INTEGER,
             allowNull: false,
@@ -37,8 +33,10 @@ CountingSession.init(
         },
         current_as_base_value:{
             type: DataTypes.STRING,
-            allowNull: false
+            allowNull: false,
+            defaultValue: "0"
         },
+
         active:{
             type: DataTypes.BOOLEAN,
             allowNull: false,
@@ -49,6 +47,7 @@ CountingSession.init(
             allowNull: false,
             defaultValue: false
         },
+
         last_counting_player_id:{
             type: DataTypes.STRING,
             allowNull: true,
@@ -63,12 +62,13 @@ CountingSession.init(
             type: DataTypes.STRING,
             allowNull: false,
         },
+
         started_at:{
             type: DataTypes.DATE,
             allowNull: false,
             defaultValue: DataTypes.NOW
         },
-        finihed_at:{
+        finished_at:{
             type: DataTypes.DATE,
             allowNull: true,
         },
@@ -76,10 +76,9 @@ CountingSession.init(
     },
 
     {
-        sequelize,
+        db_access,
         modelName: 'CountingSession',
         freezeTableName: true,
+        timestamps: false,
     }
 );
-
-CountingSession.sync()

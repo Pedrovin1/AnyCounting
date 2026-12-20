@@ -1,5 +1,6 @@
-import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './errors.js'
-import { CreateCountingSession, GetSession, CloseAndArchiveSession } from './sessions_manager.js'
+import { UnactiveSessionCountError, MessageNumberNotParseableError } from './errors.js'
+import { CreateCountingSession, CloseAndArchiveSession } from './sessions_manager.js'
+import { DB_GetCountingSession } from './database/db_manager.js';
 
 // TODO: to use a Database
 // SQL DB
@@ -8,7 +9,7 @@ import { CreateCountingSession, GetSession, CloseAndArchiveSession } from './ses
 
 export async function VerifyNumberCount_Work(member_message)
 {
-    const session = GetSession(member_message.guildId, member_message.channelId);
+    const session = await DB_GetCountingSession(member_message.guildId, member_message.channelId);
     if(!session || session.active == false)
     {
         throw new UnactiveSessionCountError();
@@ -17,13 +18,13 @@ export async function VerifyNumberCount_Work(member_message)
     return NextCountCheck(session, member_message)
 }
 
-export function StartGame(guild_id, channel_id, message_id, number_base = 10)
+export async function StartGame(guild_id, channel_id, message_id, number_base = 10)
 {
-    CreateCountingSession(guild_id, channel_id, number_base, message_id);
+    await CreateCountingSession(guild_id, channel_id, number_base, message_id);
     return true;
 }
 
-function NextCountCheck(counting_session, member_message)
+async function NextCountCheck(counting_session, member_message)
 {
     //Maybe add more string sanitizing that tries more inteligently to extract a number from the message
     //Like everything before first white_space
@@ -33,7 +34,7 @@ function NextCountCheck(counting_session, member_message)
         throw new MessageNumberNotParseableError();
     }
 
-    counting_session.last_counting_player_id = member_message.author.id;
+    counting_session.last_counting_player_id = member_message.author.id; //To String (?)
     counting_session.last_counting_player_name = member_message.member.displayName;
 
     let succesful_count;
@@ -41,10 +42,13 @@ function NextCountCheck(counting_session, member_message)
     {
         counting_session.current_as_decimal_value = parsed_to_decimal;
         counting_session.current_as_base_value = member_message.content.trim(); //then add the sanitized string here
+        await counting_session.save();
 
         succesful_count = true;
     }else{
         CloseAndArchiveSession(counting_session.guild_id, counting_session.channel_id)
+        await counting_session.save()
+
         succesful_count = false;
     }
 
