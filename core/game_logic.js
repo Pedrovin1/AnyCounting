@@ -9,7 +9,7 @@ import { DB_GetCountingSession } from './database/db_manager.js';
 
 export async function VerifyNumberCount_Work(member_message)
 {
-    const session = await DB_GetCountingSession(member_message.guildId, member_message.channelId);
+    const session = await DB_GetCountingSession(member_message.guildId.toString(), member_message.channelId.toString());
     if(!session || session.active == false)
     {
         throw new UnactiveSessionCountError();
@@ -20,7 +20,7 @@ export async function VerifyNumberCount_Work(member_message)
 
 export async function StartGame(guild_id, channel_id, message_id, number_base = 10)
 {
-    await CreateCountingSession(guild_id, channel_id, number_base, message_id);
+    await CreateCountingSession(guild_id.toString(), channel_id.toString(), number_base, message_id.toString());
     return true;
 }
 
@@ -34,7 +34,7 @@ async function NextCountCheck(counting_session, member_message)
         throw new MessageNumberNotParseableError();
     }
 
-    counting_session.last_counting_player_id = member_message.author.id; //To String (?)
+    counting_session.last_counting_player_id = member_message.author.id.toString();
     counting_session.last_counting_player_name = member_message.member.displayName;
 
     let succesful_count;

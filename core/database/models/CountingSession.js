@@ -1,8 +1,10 @@
-const { DataTypes, Model } = require('sequelize');
-import db_access from './../db_manager';
+import { Sequelize, DataTypes } from 'sequelize';
 
+import { GetDatabaseAccessInstance } from './../db_index.js';
 
-export class CountingSession extends Model{}
+const sequelize = GetDatabaseAccessInstance();
+
+export class CountingSession extends Sequelize.Model{}
 
 CountingSession.init(
     {
@@ -76,7 +78,7 @@ CountingSession.init(
     },
 
     {
-        db_access,
+        sequelize,
         modelName: 'CountingSession',
         freezeTableName: true,
         timestamps: false,

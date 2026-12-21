@@ -1,15 +1,8 @@
-const { Sequelize } = require('sequelize');
+import { CountingSession } from './models/CountingSession.js';
 
-import { CountingSession } from './models/CountingSession';
-
-export const db_access = new Sequelize('sqlite::memory:');
-
-// const db_access = new Sequelize({
-//   dialect: 'sqlite',
-//   storage: './database.db'
-// });
-
-CountingSession.sync();
+export async function DatabaseSetup() {
+    await CountingSession.sync();
+}
 
 export async function DB_GetCountingSession(guild_id, channel_id)
 {

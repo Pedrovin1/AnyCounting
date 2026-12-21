@@ -1,5 +1,9 @@
 import { GameAlreadyActiveError, UnactiveSessionCountError } from './errors.js'
-import { DB_GetCountingSession, DB_CreateCountingSession, db_access } from './database/db_manager.js';
+import { DB_GetCountingSession, DB_CreateCountingSession } from './database/db_manager.js';
+
+import { GetDatabaseAccessInstance } from './database/db_index.js';
+
+const db_access = GetDatabaseAccessInstance();
 
 export async function CreateCountingSession(guild_id, channel_id, number_base, trigger_message_id)
 {
@@ -24,7 +28,7 @@ export async function CloseAndArchiveSession(guild_id, channel_id)
 
     session.set({
             active: false,
-            finished_at: db_access.fn('NOW') //might not work!
+            finished_at: db_access.fn('datetime', 'now') //may not work! //yeah it indeed didnt work
         });
     
     await session.save();
@@ -37,7 +41,7 @@ export async function CloseAndArchiveSession(guild_id, channel_id)
 
 export async function GetSessionStatus(guild_id, channel_id)
 {
-    const session = await DB_GetCountingSession(guild_id, channel_id)
+    const session = await DB_GetCountingSession(guild_id.toString(), channel_id.toString())
  
     if(!(session && SessionExistsAndIsActive(session))){
         return (new UnactiveSessionCountError()).message;

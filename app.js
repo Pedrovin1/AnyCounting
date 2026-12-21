@@ -12,9 +12,10 @@ import {
 } from 'discord-interactions';
 import { DiscordRequest } from './utils.js';
 
+import { DatabaseSetup } from './core/database/db_manager.js';
 import { StartGame, VerifyNumberCount_Work } from './core/game_logic.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
-import { GetServerStatus, GetSessionStatus } from './core/sessions_manager.js'
+import { GetSessionStatus } from './core/sessions_manager.js'
 
 const BASE_DISCORD_URL = "https://discord.com/api/v10";
 const CREATE_MESSAGE_ENDPOINT_TEMPLATE = BASE_DISCORD_URL + '/channels/#/messages'
@@ -22,6 +23,8 @@ const CREATE_MESSAGE_ENDPOINT_TEMPLATE = BASE_DISCORD_URL + '/channels/#/message
 // Create an express app
 const app = express();
 const PORT = process.env.PORT || 3000;
+//Initialize Database Objects and Procedures
+await DatabaseSetup();
 
 
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
@@ -34,6 +37,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
     if (type === InteractionType.APPLICATION_COMMAND) {
         const { name } = data;
+        const { guild_id, channel_id } = req.body;
 
         // /START
         if (name === 'start') {
@@ -57,7 +61,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             }
 
             try{
-                StartGame(req.body.guild_id, req.body.channel_id, req.body.id, number_base)
+                await StartGame(guild_id, channel_id, req.body.id, number_base)
             }catch(error){
                 //almost created a security breach :skull:
                 if (!(error instanceof GameAlreadyActiveError)) { console.log(error.message); return res.status(500) }
@@ -100,7 +104,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
                     break; //TODO
                     
                 case 'session':
-                    status_text = GetSessionStatus(req.body.guild_id, req.body.channel_id);
+                    status_text = await GetSessionStatus(guild_id, channel_id);
                     return res.send({
                         type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
                         data: {
