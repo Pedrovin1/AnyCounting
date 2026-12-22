@@ -15,7 +15,7 @@ import { DiscordRequest } from './utils.js';
 import { DatabaseSetup } from './core/database/db_manager.js';
 import { StartGame, VerifyNumberCount_Work } from './core/game_logic.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
-import { GetSessionStatus } from './core/sessions_manager.js'
+import { GetSessionStatus, GetServerStatus } from './core/sessions_manager.js'
 
 const BASE_DISCORD_URL = "https://discord.com/api/v10";
 const CREATE_MESSAGE_ENDPOINT_TEMPLATE = BASE_DISCORD_URL + '/channels/#/messages'
@@ -25,7 +25,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 //Initialize Database Objects and Procedures
 await DatabaseSetup();
-
 
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
     // Interaction id, type and data
@@ -101,26 +100,29 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             switch(subcommand)
             {
                 case 'server':
-                    break; //TODO
+                    status_text = await GetServerStatus(guild_id);
+                    break;
                     
                 case 'session':
                     status_text = await GetSessionStatus(guild_id, channel_id);
-                    return res.send({
-                        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-                        data: {
-                            flags: InteractionResponseFlags.IS_COMPONENTS_V2,
-                            components: [
-                            {
-                                type: MessageComponentTypes.TEXT_DISPLAY,
-                                content: status_text
-                            }
-                            ]
-                        },
-                    });
-                    
+                    break;
+
                 default: 
-                    return res.status(500)
+                    return res.status(500);
             }
+
+            return res.send({
+                type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+                data: {
+                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+                    components: [
+                    {
+                        type: MessageComponentTypes.TEXT_DISPLAY,
+                        content: status_text
+                    }
+                    ]
+                },
+            });
         }
 
       console.error(`unknown command: ${name}`);
@@ -157,7 +159,7 @@ if(process.env.RUN_WEBSOCKET === 'true')
             correct_count = await VerifyNumberCount_Work(msg);  
         }catch(error){
             if(error instanceof UnactiveSessionCountError){
-                //TODO: Generous Cooldown of message sending, and create a "Status" Slash Command for that;
+                //TODO: Generous Cooldown of message sending
                 await fetch(CREATE_MESSAGE_ENDPOINT_TEMPLATE.replace('#', msg.channelId), {
                     method: 'POST',
                     headers: {

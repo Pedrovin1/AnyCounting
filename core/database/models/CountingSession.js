@@ -8,7 +8,7 @@ export class CountingSession extends Sequelize.Model{}
 
 CountingSession.init(
     {
-          id: {
+        id: {
             type: DataTypes.INTEGER,
             autoIncrement: true,
             primaryKey: true,
@@ -20,7 +20,7 @@ CountingSession.init(
         },
         channel_id:{
             type: DataTypes.STRING,
-            allowNull: false
+            allowNull: false,
         },
 
         number_base:{
@@ -68,7 +68,6 @@ CountingSession.init(
         started_at:{
             type: DataTypes.DATE,
             allowNull: false,
-            defaultValue: DataTypes.NOW
         },
         finished_at:{
             type: DataTypes.DATE,

@@ -1,15 +1,10 @@
 import { UnactiveSessionCountError, MessageNumberNotParseableError } from './errors.js'
 import { CreateCountingSession, CloseAndArchiveSession } from './sessions_manager.js'
-import { DB_GetCountingSession } from './database/db_manager.js';
-
-// TODO: to use a Database
-// SQL DB
-// Redis DB
-// let running_counting_sessions = []
+import { DB_GetActiveCountingSession } from './database/db_manager.js';
 
 export async function VerifyNumberCount_Work(member_message)
 {
-    const session = await DB_GetCountingSession(member_message.guildId.toString(), member_message.channelId.toString());
+    const session = await DB_GetActiveCountingSession(member_message.guildId.toString(), member_message.channelId.toString());
     if(!session || session.active == false)
     {
         throw new UnactiveSessionCountError();
