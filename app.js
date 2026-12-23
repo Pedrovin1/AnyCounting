@@ -1,16 +1,17 @@
+"use strict";
+
 import { Client, GatewayIntentBits, Events } from 'discord.js';
 
 import 'dotenv/config';
 import express from 'express';
 import {
-  ButtonStyleTypes,
+//   ButtonStyleTypes,
   InteractionResponseFlags,
   InteractionResponseType,
   InteractionType,
   MessageComponentTypes,
   verifyKeyMiddleware,
 } from 'discord-interactions';
-import { DiscordRequest } from './utils.js';
 
 import { DatabaseSetup } from './core/database/db_manager.js';
 import { StartGame, VerifyNumberCount_Work } from './core/game_logic.js';

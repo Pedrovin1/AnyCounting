@@ -1,9 +1,10 @@
+"use strict";
+
 import { GameAlreadyActiveError, UnactiveSessionCountError } from './errors.js'
 import { DB_GetActiveCountingSession, DB_CreateCountingSession, 
          DB_CreateGuildStatisticsIfNotExists, DB_GetGuildStatistics, DB_CountActiveSessions } from './database/db_manager.js';
 
 import { GetDatabaseAccessInstance } from './database/db_index.js';
-import { Sequelize } from 'sequelize';
 
 const db_access = GetDatabaseAccessInstance();
 

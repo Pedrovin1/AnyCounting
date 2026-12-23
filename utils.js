@@ -1,3 +1,5 @@
+"use strict";
+
 import 'dotenv/config';
 
 export async function DiscordRequest(endpoint, options) {

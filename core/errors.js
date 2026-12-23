@@ -1,3 +1,5 @@
+"use strict";
+
 export class GameAlreadyActiveError extends Error{
     constructor(base, current_number){
         super(`There's already an active counting session in this server!\n- Base [${base}]\n- Current Number [${current_number}]`);

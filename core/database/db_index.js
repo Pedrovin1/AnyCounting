@@ -1,3 +1,5 @@
+"use strict";
+
 import 'dotenv/config';
 import { Sequelize } from 'sequelize';
 

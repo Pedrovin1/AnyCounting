@@ -1,3 +1,5 @@
+"use strict";
+
 import { Sequelize, DataTypes } from 'sequelize';
 
 import { GetDatabaseAccessInstance } from './../db_index.js';

@@ -1,3 +1,5 @@
+"use strict";
+
 import { CountingSession } from './models/CountingSession.js';
 import { CountingGuildStatistics } from './models/CountingGuildStatistics.js'
 import { GetDatabaseAccessInstance } from './db_index.js'

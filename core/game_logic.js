@@ -1,3 +1,5 @@
+"use strict";
+
 import { UnactiveSessionCountError, MessageNumberNotParseableError } from './errors.js'
 import { CreateCountingSession, CloseAndArchiveSession } from './sessions_manager.js'
 import { DB_GetActiveCountingSession } from './database/db_manager.js';
