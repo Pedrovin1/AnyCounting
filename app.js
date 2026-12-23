@@ -17,6 +17,7 @@ import { DatabaseSetup } from './core/database/db_manager.js';
 import { StartGame, VerifyNumberCount_Work } from './core/game_logic.js';
 import { GameAlreadyActiveError, UnactiveSessionCountError, MessageNumberNotParseableError } from './core/errors.js'
 import { GetSessionStatus, GetServerStatus } from './core/sessions_manager.js'
+import { COMMAND_LIST_TEXT } from './commands.js'
 
 const BASE_DISCORD_URL = "https://discord.com/api/v10";
 const CREATE_MESSAGE_ENDPOINT_TEMPLATE = BASE_DISCORD_URL + '/channels/#/messages'
@@ -38,7 +39,21 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
     if (type === InteractionType.APPLICATION_COMMAND) {
         const { name } = data;
         const { guild_id, channel_id } = req.body;
-
+        if(name === 'commands')
+        {
+             return res.send({
+                  type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+                  data: {
+                    flags: InteractionResponseFlags.IS_COMPONENTS_V2,
+                    components: [
+                      {
+                        type: MessageComponentTypes.TEXT_DISPLAY,
+                        content: COMMAND_LIST_TEXT
+                      }
+                    ]
+                  },
+                });
+        }
         // /START
         if (name === 'start') {
             const DEFAULT_NUMBER_BASE = 10

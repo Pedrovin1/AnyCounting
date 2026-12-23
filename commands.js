@@ -40,3 +40,19 @@ const COMMAND_LIST_COMMAND = {
 const ALL_COMMANDS = [START_GAME_COMMAND, STATUS_COMMAND, COMMAND_LIST_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);
+
+export const COMMAND_LIST_TEXT = 
+'---------------------------------------------------------\n' + 
+`**START**\n` +
+`- ${START_GAME_COMMAND.description}\n` +
+`\\/${START_GAME_COMMAND.name} <${START_GAME_COMMAND.options[0].name}: number>\n\n` +
+
+`**STATUS**\n` +
+`- ${STATUS_COMMAND.description}\n` +
+`\\/${STATUS_COMMAND.name} ${STATUS_COMMAND.options[0].name}\n` +
+`\\/${STATUS_COMMAND.name} ${STATUS_COMMAND.options[1].name}\n\n` +
+
+`**COMMAND LIST**\n` +
+`- ${COMMAND_LIST_COMMAND.description}\n` +
+`\\/${COMMAND_LIST_COMMAND.name}\n` +
+'---------------------------------------------------------';
