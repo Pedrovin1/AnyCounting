@@ -30,6 +30,13 @@ const STATUS_COMMAND = {
     contexts: [0],
 }
 
-const ALL_COMMANDS = [START_GAME_COMMAND, STATUS_COMMAND];
+const COMMAND_LIST_COMMAND = {
+    name: "commands",
+    description: "Shows a list of all BOT commands",
+    integration_types: [0],
+    contexts: [0],
+}
+
+const ALL_COMMANDS = [START_GAME_COMMAND, STATUS_COMMAND, COMMAND_LIST_COMMAND];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);
