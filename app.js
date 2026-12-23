@@ -29,7 +29,6 @@ const PORT = process.env.PORT || 3000;
 await DatabaseSetup();
 
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
-    // Interaction id, type and data
     const { type, data } = req.body;
 
     if (type === InteractionType.PING) {
@@ -167,7 +166,7 @@ if(process.env.RUN_WEBSOCKET === 'true')
     ],
     });
 
-    websocket.on(Events.MessageCreate, async (msg) => {
+    websocket.on(Events.MessageCreate, async (msg) => {        
         if (msg.author.bot) return;
 
         let correct_count;

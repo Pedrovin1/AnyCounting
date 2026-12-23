@@ -14,6 +14,7 @@ CountingSession.init(
             type: DataTypes.INTEGER,
             autoIncrement: true,
             primaryKey: true,
+            allowNull: false
         },
         //--------------------------------
         guild_id:{
